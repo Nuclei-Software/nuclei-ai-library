@@ -4,7 +4,30 @@
 
 BENCH_DECLARE_VAR()
 
-// NOTE: the indices using uint8_t to store, so the max SIZE is 256
+// With VLEN=128, e8m4 holds 64 columns. The second chunk must keep its offset.
+static int test_gatherelements_int8_chunks(void)
+{
+    enum { rows = 4, cols = 127, count = rows * cols };
+    int dims[] = {cols, rows};
+    int axis = 0;
+    int8_t data[count], expected[count], actual[count];
+    uint8_t indices[count];
+    for (int i = 0; i < count; ++i) {
+        data[i] = i % 125;
+        indices[i] = i % rows;
+    }
+
+    struct onnx_tensor_t x = {.dims = dims, .ndim = 2, .datas = data, .ndata = count};
+    struct onnx_tensor_t idx = {.dims = dims, .ndim = 2, .datas = indices, .ndata = count};
+    struct onnx_tensor_t y = {.dims = dims, .ndim = 2, .datas = expected, .ndata = count};
+    struct onnx_tensor_t *inputs[] = {&x, &idx};
+    struct onnx_tensor_t *outputs[] = {&y};
+    struct onnx_node_t node = {inputs, 2, outputs, 1, &axis};
+    GatherElements_int8(&node);
+    y.datas = actual;
+    GatherElements_int8_rvv(&node);
+    return verify_results_int8(expected, actual, count);
+}
 
 int test_gatherelements_int8(void)
 {
@@ -516,6 +539,7 @@ int test_gatherelements_float32(void)
 int test_gatherelements(void)
 {
     int ret = 0;
+    ret |= test_gatherelements_int8_chunks();
     ret |= test_gatherelements_int8();
     ret |= test_gatherelements_int32();
 #if defined(RISCV_FLOAT16_RVV_SUPPORTED)
