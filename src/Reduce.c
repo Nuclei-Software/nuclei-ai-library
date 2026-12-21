@@ -1598,7 +1598,7 @@ void ReduceProd_float16_rvv(struct onnx_node_t *n)
                 } else {
                     vxx = __riscv_vle16_v_f16m8(px, vl);
                 }
-                vx = __riscv_vfmul_vv_f16m8(vx, vxx, vl);
+                vx = __riscv_vfmul_vv_f16m8_tu(vx, vx, vxx, vl);
                 px += vl;
             }
         } else {
@@ -1659,7 +1659,7 @@ void ReduceProd_float16_rvv(struct onnx_node_t *n)
                             vxx = __riscv_vlse16_v_f16m8(pxxx, sizeof(float16_t) * stride, vl);
                         }
                         pxxx += vl * stride;
-                        vx = __riscv_vfmul_vv_f16m8(vx, vxx, vl);
+                        vx = __riscv_vfmul_vv_f16m8_tu(vx, vx, vxx, vl);
                     }
                 } else {
                     // load data to vx
@@ -2000,7 +2000,7 @@ void ReduceProd_float32_rvv(struct onnx_node_t *n)
                 } else {
                     vxx = __riscv_vle32_v_f32m8(px, vl);
                 }
-                vx = __riscv_vfmul_vv_f32m8(vx, vxx, vl);
+                vx = __riscv_vfmul_vv_f32m8_tu(vx, vx, vxx, vl);
                 px += vl;
             }
         } else {
@@ -2061,7 +2061,7 @@ void ReduceProd_float32_rvv(struct onnx_node_t *n)
                             vxx = __riscv_vlse32_v_f32m8(pxxx, sizeof(float32_t) * stride, vl);
                         }
                         pxxx += vl * stride;
-                        vx = __riscv_vfmul_vv_f32m8(vx, vxx, vl);
+                        vx = __riscv_vfmul_vv_f32m8_tu(vx, vx, vxx, vl);
                     }
                 } else {
                     // load data to vx
