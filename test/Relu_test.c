@@ -20,11 +20,12 @@ int test_Relu_f32(void)
     node->inputs[0]->datas = MALLOC_ASSERT(sizeof(float32_t) * node->inputs[0]->ndata);
 
     float32_t *p = (float32_t *)node->inputs[0]->datas;
-    for (int i = 0; i < node->inputs[0]->ndata; i++) {
+    for (size_t i = 0; i < node->inputs[0]->ndata; i++) {
         p[i] = (rand() - RAND_MAX / 2) * 1.0 / RAND_MAX * 10;
     }
 
     p[0] = NAN;
+    p[1] = -0.0f;
 
     node->noutput = 1;
     node->outputs = (struct onnx_tensor_t **)MALLOC_ASSERT(sizeof(struct onnx_tensor_t *) * node->noutput);
@@ -46,6 +47,7 @@ int test_Relu_f32(void)
 
     ret |= verify_results_f32(golden, opt, node->outputs[0]->ndata);
     ret |= !isnan(golden[0]) || !isnan(opt[0]);
+    ret |= opt[1] != 0.0f || !signbit(opt[1]);
 
     free(node->inputs[0]->datas);
     free(node->inputs[0]);
@@ -76,9 +78,12 @@ int test_Relu_f16(void)
     node->inputs[0]->datas = MALLOC_ASSERT(sizeof(float16_t) * node->inputs[0]->ndata);
 
     float16_t *p = (float16_t *)node->inputs[0]->datas;
-    for (int i = 0; i < node->inputs[0]->ndata; i++) {
+    for (size_t i = 0; i < node->inputs[0]->ndata; i++) {
         p[i] = (rand() - RAND_MAX / 2) * 1.0 / RAND_MAX * 10;
     }
+
+    p[0] = NAN;
+    p[1] = -0.0f;
 
     node->noutput = 1;
     node->outputs = (struct onnx_tensor_t **)MALLOC_ASSERT(sizeof(struct onnx_tensor_t *) * node->noutput);
@@ -99,6 +104,8 @@ int test_Relu_f16(void)
     memmove(opt, node->outputs[0]->datas, node->outputs[0]->ndata * sizeof(float16_t));
 
     ret |= verify_results_f16(golden, opt, node->outputs[0]->ndata);
+    ret |= !isnan((float)golden[0]) || !isnan((float)opt[0]);
+    ret |= opt[1] != 0.0f || !signbit((float)opt[1]);
 
     free(node->inputs[0]->datas);
     free(node->inputs[0]);
