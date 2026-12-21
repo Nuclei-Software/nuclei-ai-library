@@ -1,4 +1,5 @@
 #include "utils.h"
+#include <math.h>
 
 #define TEST_DATA_LEN 4096
 
@@ -23,6 +24,8 @@ int test_Relu_f32(void)
         p[i] = (rand() - RAND_MAX / 2) * 1.0 / RAND_MAX * 10;
     }
 
+    p[0] = NAN;
+
     node->noutput = 1;
     node->outputs = (struct onnx_tensor_t **)MALLOC_ASSERT(sizeof(struct onnx_tensor_t *) * node->noutput);
     node->outputs[0] = (struct onnx_tensor_t *)MALLOC_ASSERT(sizeof(struct onnx_tensor_t));
@@ -42,6 +45,7 @@ int test_Relu_f32(void)
     memmove(opt, node->outputs[0]->datas, node->outputs[0]->ndata * sizeof(float32_t));
 
     ret |= verify_results_f32(golden, opt, node->outputs[0]->ndata);
+    ret |= !isnan(golden[0]) || !isnan(opt[0]);
 
     free(node->inputs[0]->datas);
     free(node->inputs[0]);

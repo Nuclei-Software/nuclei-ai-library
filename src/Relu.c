@@ -97,7 +97,8 @@ void Relu_float32_rvv(struct onnx_node_t *n)
     for (; (vl = __riscv_vsetvl_e32m8(blkCnt)) > 0; blkCnt -= vl) {
         vx = __riscv_vle32_v_f32m8(px, vl);
         px += vl;
-        vx = __riscv_vfmax_vf_f32m8(vx, 0, vl);
+        vbool4_t negative = __riscv_vmflt_vf_f32m8_b4(vx, 0.0f, vl);
+        vx = __riscv_vfmerge_vfm_f32m8(vx, 0.0f, negative, vl);
         __riscv_vse32_v_f32m8(py, vx, vl);
         py += vl;
     }
