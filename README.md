@@ -61,6 +61,13 @@ In the chart below, `VPU Lite Compatibility` illustrates the degree to which eac
 | Tile               | √                      | √    | √    | √   | ×   | √     |  √   | ×    |   |
 | TopK               | invoke vslide          | √    | √    | ×   | ×   | √     |  ×   | ×    |   |
 
+### GatherElements input limits
+
+For two-dimensional RVV inputs, the maximum sizes (rows × columns) are
+256 × 256 for INT8, 181 × 181 for FP16 and BF16, and 128 × 128 for FP32
+and INT32. For INT8 with `axis = 0`, use at most **255 columns**. The
+row stride is an 8-bit multiplier, so a width of 256 would wrap to zero.
+
 ## File Structure
 
 | Directory | Description |
