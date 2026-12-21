@@ -75,7 +75,7 @@ void Softmax_float16_rvv(struct onnx_node_t *n)
         float16_t *z = py + o;
 
         l = __riscv_vsetvl_e16m1(1);
-        vfloat16m1_t vsum = __riscv_vfsub_vv_f16m1(vsum, vsum, l);
+        vfloat16m1_t vsum = __riscv_vfmv_s_f_f16m1(0.0f, l);
         for (; (l = __riscv_vsetvl_e16m8(blkCnt)) > 0; blkCnt -= l) {
             vx = __riscv_vle16_v_f16m8(pSrc, l);
             pSrc += l;
@@ -189,7 +189,7 @@ void Softmax_bfloat16_rvv(struct onnx_node_t *n)
         bfloat16_t *z = py + o;
 
         l = __riscv_vsetvl_e16m1(1);
-        vbfloat16m1_t vsum = __riscv_xl_vfsub_vv_bf16m1(vsum, vsum, l);
+        vbfloat16m1_t vsum = __riscv_xl_vfmv_s_f_bf16m1(0.0f, l);
         for (; (l = __riscv_vsetvl_e16m8(blkCnt)) > 0; blkCnt -= l) {
             vx = __riscv_vle16_v_bf16m8(pSrc, l);
             pSrc += l;
@@ -303,7 +303,7 @@ void Softmax_float32_rvv(struct onnx_node_t *n)
         float32_t *z = py + o;
 
         vl = __riscv_vsetvl_e32m1(1);
-        vfloat32m1_t vsum = __riscv_vfsub_vv_f32m1(vsum, vsum, vl);
+        vfloat32m1_t vsum = __riscv_vfmv_s_f_f32m1(0.0f, vl);
         for (; (vl = __riscv_vsetvl_e32m8(blkCnt)) > 0; blkCnt -= vl) {
             vx = __riscv_vle32_v_f32m8(pSrc, vl);
             pSrc += vl;
