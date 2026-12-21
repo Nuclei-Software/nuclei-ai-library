@@ -85,14 +85,14 @@ void GatherElements_int8_rvv(struct onnx_node_t *node)
             pii = pidx + i * indices->dims[0];
             pyy = py + i * y->dims[0];
             // NOTE: the index need 16bit
-            for (; (vl = __riscv_vsetvl_e8m4(avl)) > 0; avl -= vl) {
-                // index 0, 1, 2, ...
-                vidx = __riscv_vid_v_u16m8(vl);
+            for (size_t j = 0; (vl = __riscv_vsetvl_e8m4(avl)) > 0; avl -= vl, j += vl) {
+                // index j, j+1, j+2, ...
+                vidx = __riscv_vadd_vx_u16m8(__riscv_vid_v_u16m8(vl), j, vl);
                 // row index row0, row1, row2, ...
                 vidx_load = __riscv_vle8_v_u8m4(pii, vl);
                 pii += vl;
-                // actual index: rown * W + 0, rown * W + 1, rown * W + 2, ...
-                vidx = __riscv_vwmaccu_vx_u16m8(vidx, x->dims[0], vidx_load, vl);
+                // actual index: rown * W + j, rown * W + j + 1, ...
+                vidx = __riscv_vmacc_vx_u16m8(vidx, x->dims[0], __riscv_vwcvtu_x_x_v_u16m8(vidx_load, vl), vl);
                 // load data
                 vx = __riscv_vluxei16_v_i8m4(px, vidx, vl);
                 // store data
@@ -178,14 +178,14 @@ void GatherElements_int32_rvv(struct onnx_node_t *node)
             avl = indices->dims[0];
             pii = pidx + i * indices->dims[0];
             pyy = py + i * y->dims[0];
-            for (; (vl = __riscv_vsetvl_e32m8(avl)) > 0; avl -= vl) {
-                // index 0, 1, 2, ...
-                vidx = __riscv_vid_v_u16m4(vl);
+            for (size_t j = 0; (vl = __riscv_vsetvl_e32m8(avl)) > 0; avl -= vl, j += vl) {
+                // index j, j+1, j+2, ...
+                vidx = __riscv_vadd_vx_u16m4(__riscv_vid_v_u16m4(vl), j, vl);
                 // row index row0, row1, row2, ...
                 vidx_load = __riscv_vle8_v_u8m2(pii, vl);
                 pii += vl;
-                // actual index: rown * W + 0, rown * W + 1, rown * W + 2, ...
-                vidx = __riscv_vwmaccu_vx_u16m4(vidx, x->dims[0], vidx_load, vl);
+                // actual index: rown * W + j, rown * W + j + 1, ...
+                vidx = __riscv_vmacc_vx_u16m4(vidx, x->dims[0], __riscv_vwcvtu_x_x_v_u16m4(vidx_load, vl), vl);
                 vidx = __riscv_vmul_vx_u16m4(vidx, sizeof(int32_t), vl);
                 // load data
                 vx = __riscv_vluxei16_v_i32m8(px, vidx, vl);
@@ -275,14 +275,14 @@ void GatherElements_float16_rvv(struct onnx_node_t *node)
             avl = indices->dims[0];
             pii = pidx + i * indices->dims[0];
             pyy = py + i * y->dims[0];
-            for (; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl) {
-                // index 0, 1, 2, ...
-                vidx = __riscv_vid_v_u16m8(vl);
+            for (size_t j = 0; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl, j += vl) {
+                // index j, j+1, j+2, ...
+                vidx = __riscv_vadd_vx_u16m8(__riscv_vid_v_u16m8(vl), j, vl);
                 // row index row0, row1, row2, ...
                 vidx_load = __riscv_vle8_v_u8m4(pii, vl);
                 pii += vl;
-                // actual index: rown * W + 0, rown * W + 1, rown * W + 2, ...
-                vidx = __riscv_vwmaccu_vx_u16m8(vidx, x->dims[0], vidx_load, vl);
+                // actual index: rown * W + j, rown * W + j + 1, ...
+                vidx = __riscv_vmacc_vx_u16m8(vidx, x->dims[0], __riscv_vwcvtu_x_x_v_u16m8(vidx_load, vl), vl);
                 vidx = __riscv_vmul_vx_u16m8(vidx, sizeof(float16_t), vl);
                 // load data
                 vx = __riscv_vluxei16_v_f16m8(px, vidx, vl);
@@ -374,14 +374,14 @@ void GatherElements_bfloat16_rvv(struct onnx_node_t *node)
             avl = indices->dims[0];
             pii = pidx + i * indices->dims[0];
             pyy = py + i * y->dims[0];
-            for (; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl) {
-                // index 0, 1, 2, ...
-                vidx = __riscv_vid_v_u16m8(vl);
+            for (size_t j = 0; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl, j += vl) {
+                // index j, j+1, j+2, ...
+                vidx = __riscv_vadd_vx_u16m8(__riscv_vid_v_u16m8(vl), j, vl);
                 // row index row0, row1, row2, ...
                 vidx_load = __riscv_vle8_v_u8m4(pii, vl);
                 pii += vl;
-                // actual index: rown * W + 0, rown * W + 1, rown * W + 2, ...
-                vidx = __riscv_vwmaccu_vx_u16m8(vidx, x->dims[0], vidx_load, vl);
+                // actual index: rown * W + j, rown * W + j + 1, ...
+                vidx = __riscv_vmacc_vx_u16m8(vidx, x->dims[0], __riscv_vwcvtu_x_x_v_u16m8(vidx_load, vl), vl);
                 vidx = __riscv_vmul_vx_u16m8(vidx, sizeof(bfloat16_t), vl);
                 // load data
                 vx = __riscv_vluxei16_v_bf16m8(px, vidx, vl);
@@ -471,14 +471,14 @@ void GatherElements_float32_rvv(struct onnx_node_t *node)
             avl = indices->dims[0];
             pii = pidx + i * indices->dims[0];
             pyy = py + i * y->dims[0];
-            for (; (vl = __riscv_vsetvl_e32m8(avl)) > 0; avl -= vl) {
-                // index 0, 1, 2, ...
-                vidx = __riscv_vid_v_u16m4(vl);
+            for (size_t j = 0; (vl = __riscv_vsetvl_e32m8(avl)) > 0; avl -= vl, j += vl) {
+                // index j, j+1, j+2, ...
+                vidx = __riscv_vadd_vx_u16m4(__riscv_vid_v_u16m4(vl), j, vl);
                 // row index row0, row1, row2, ...
                 vidx_load = __riscv_vle8_v_u8m2(pii, vl);
                 pii += vl;
-                // actual index: rown * W + 0, rown * W + 1, rown * W + 2, ...
-                vidx = __riscv_vwmaccu_vx_u16m4(vidx, x->dims[0], vidx_load, vl);
+                // actual index: rown * W + j, rown * W + j + 1, ...
+                vidx = __riscv_vmacc_vx_u16m4(vidx, x->dims[0], __riscv_vwcvtu_x_x_v_u16m4(vidx_load, vl), vl);
                 vidx = __riscv_vmul_vx_u16m4(vidx, sizeof(float32_t), vl);
                 // load data
                 vx = __riscv_vluxei16_v_f32m8(px, vidx, vl);
