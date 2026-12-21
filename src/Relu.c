@@ -27,11 +27,12 @@ void Relu_float16_rvv(struct onnx_node_t *n)
 
     size_t blkCnt = y->ndata; /* Loop counter */
     size_t vl;
-    vfloat16m8_t vx, vy;
+    vfloat16m8_t vx;
     for (; (vl = __riscv_vsetvl_e16m8(blkCnt)) > 0; blkCnt -= vl) {
         vx = __riscv_vle16_v_f16m8(px, vl);
         px += vl;
-        vx = __riscv_vfmax_vf_f16m8(vx, 0, vl);
+        vbool2_t negative = __riscv_vmflt_vf_f16m8_b2(vx, 0, vl);
+        vx = __riscv_vfmerge_vfm_f16m8(vx, 0, negative, vl);
         __riscv_vse16_v_f16m8(py, vx, vl);
         py += vl;
     }
@@ -93,11 +94,12 @@ void Relu_float32_rvv(struct onnx_node_t *n)
 
     size_t blkCnt = y->ndata; /* Loop counter */
     size_t vl;
-    vfloat32m8_t vx, vy;
+    vfloat32m8_t vx;
     for (; (vl = __riscv_vsetvl_e32m8(blkCnt)) > 0; blkCnt -= vl) {
         vx = __riscv_vle32_v_f32m8(px, vl);
         px += vl;
-        vx = __riscv_vfmax_vf_f32m8(vx, 0, vl);
+        vbool4_t negative = __riscv_vmflt_vf_f32m8_b4(vx, 0.0f, vl);
+        vx = __riscv_vfmerge_vfm_f32m8(vx, 0.0f, negative, vl);
         __riscv_vse32_v_f32m8(py, vx, vl);
         py += vl;
     }
