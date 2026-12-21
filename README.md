@@ -61,6 +61,13 @@ In the chart below, `VPU Lite Compatibility` illustrates the degree to which eac
 | Tile               | √                      | √    | √    | √   | ×   | √     |  √   | ×    |   |
 | TopK               | invoke vslide          | √    | √    | ×   | ×   | √     |  ×   | ×    |   |
 
+### ScatterElements input limits
+
+For two-dimensional RVV inputs and outputs, use at most 256 × 256 for
+INT8, 181 × 181 for FP16 and BF16, and 128 × 128 for FP32 and INT32.
+For INT8 with `axis = 0`, limit the output to **255 columns** because
+the row stride is an 8-bit multiplier.
+
 ## File Structure
 
 | Directory | Description |
