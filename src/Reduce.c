@@ -384,7 +384,7 @@ void ReduceMax_float16(struct onnx_node_t *n)
     float16_t *py = (float16_t *)y->datas;
     float16_t *pxx, *pyy;
     int *paxis = n->priv;
-    float16_t res = FLT_MIN;
+    float16_t res = -INFINITY;
     int out_loop_cnt = 1;
     int i, j, k, stride, axis_idx;
 
@@ -411,7 +411,7 @@ void ReduceMax_float16(struct onnx_node_t *n)
             pxx = px + i * stride * x->dims[axis_idx];
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
-                res = FLT_MIN;
+                res = -INFINITY;
                 for (k = 0; k < x->dims[axis_idx]; ++k) {
                     res = *(pxx + k * stride) > res ? *(pxx + k * stride) : res;
                 }
@@ -449,7 +449,7 @@ void ReduceMax_float16_rvv(struct onnx_node_t *n)
 
     if (paxis == NULL) {
         // reduce all axes
-        acc = __riscv_vfmv_s_f_f16m1(FLT_MIN, 1);
+        acc = __riscv_vfmv_s_f_f16m1(-INFINITY, 1);
         avl = x->ndata;
         for (; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl) {
             vx = __riscv_vle16_v_f16m8(px, vl);
@@ -474,7 +474,7 @@ void ReduceMax_float16_rvv(struct onnx_node_t *n)
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
                 avl = x->dims[axis_idx];
-                acc = __riscv_vfmv_s_f_f16m1(FLT_MIN, 1);
+                acc = __riscv_vfmv_s_f_f16m1(-INFINITY, 1);
                 pxxx = pxx;
                 for (; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl) {
                     vx = __riscv_vlse16_v_f16m8(pxxx, stride * sizeof(float16_t), vl);
@@ -512,7 +512,7 @@ void ReduceMax_bfloat16(struct onnx_node_t *n)
     bfloat16_t *py = (bfloat16_t *)y->datas;
     bfloat16_t *pxx, *pyy;
     int *paxis = n->priv;
-    bfloat16_t res = FLT_MIN;
+    bfloat16_t res = -INFINITY;
     int out_loop_cnt = 1;
     int i, j, k, stride, axis_idx;
 
@@ -539,7 +539,7 @@ void ReduceMax_bfloat16(struct onnx_node_t *n)
             pxx = px + i * stride * x->dims[axis_idx];
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
-                res = FLT_MIN;
+                res = -INFINITY;
                 for (k = 0; k < x->dims[axis_idx]; ++k) {
                     res = *(pxx + k * stride) > res ? *(pxx + k * stride) : res;
                 }
@@ -577,7 +577,7 @@ void ReduceMax_bfloat16_rvv(struct onnx_node_t *n)
 
     if (paxis == NULL) {
         // reduce all axes
-        acc = __riscv_xl_vfmv_s_f_bf16m1(FLT_MIN, 1);
+        acc = __riscv_xl_vfmv_s_f_bf16m1(-INFINITY, 1);
         avl = x->ndata;
         for (; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl) {
             vx = __riscv_vle16_v_bf16m8(px, vl);
@@ -602,7 +602,7 @@ void ReduceMax_bfloat16_rvv(struct onnx_node_t *n)
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
                 avl = x->dims[axis_idx];
-                acc = __riscv_xl_vfmv_s_f_bf16m1(FLT_MIN, 1);
+                acc = __riscv_xl_vfmv_s_f_bf16m1(-INFINITY, 1);
                 pxxx = pxx;
                 for (; (vl = __riscv_vsetvl_e16m8(avl)) > 0; avl -= vl) {
                     vx = __riscv_vlse16_v_bf16m8(pxxx, stride * sizeof(bfloat16_t), vl);
@@ -639,7 +639,7 @@ void ReduceMax_int32(struct onnx_node_t *n)
     int32_t *py = (int32_t *)y->datas;
     int32_t *pxx, *pyy;
     int *paxis = n->priv;
-    int32_t res = FLT_MIN;
+    int32_t res = INT32_MIN;
     int out_loop_cnt = 1;
     int i, j, k, stride, axis_idx;
 
@@ -666,7 +666,7 @@ void ReduceMax_int32(struct onnx_node_t *n)
             pxx = px + i * stride * x->dims[axis_idx];
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
-                res = FLT_MIN;
+                res = INT32_MIN;
                 for (k = 0; k < x->dims[axis_idx]; ++k) {
                     res = *(pxx + k * stride) > res ? *(pxx + k * stride) : res;
                 }
@@ -763,7 +763,7 @@ void ReduceMax_float32(struct onnx_node_t *n)
     float32_t *py = (float32_t *)y->datas;
     float32_t *pxx, *pyy;
     int *paxis = n->priv;
-    float32_t res = FLT_MIN;
+    float32_t res = -INFINITY;
     int out_loop_cnt = 1;
     int i, j, k, stride, axis_idx;
 
@@ -790,7 +790,7 @@ void ReduceMax_float32(struct onnx_node_t *n)
             pxx = px + i * stride * x->dims[axis_idx];
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
-                res = FLT_MIN;
+                res = -INFINITY;
                 for (k = 0; k < x->dims[axis_idx]; ++k) {
                     res = *(pxx + k * stride) > res ? *(pxx + k * stride) : res;
                 }
@@ -828,7 +828,7 @@ void ReduceMax_float32_rvv(struct onnx_node_t *n)
 
     if (paxis == NULL) {
         // reduce all axes
-        acc = __riscv_vfmv_s_f_f32m1(FLT_MIN, 1);
+        acc = __riscv_vfmv_s_f_f32m1(-INFINITY, 1);
         avl = x->ndata;
         for (; (vl = __riscv_vsetvl_e32m8(avl)) > 0; avl -= vl) {
             vx = __riscv_vle32_v_f32m8(px, vl);
@@ -853,7 +853,7 @@ void ReduceMax_float32_rvv(struct onnx_node_t *n)
             pyy = py + i * stride;
             for (j = 0; j < stride; ++j) {
                 avl = x->dims[axis_idx];
-                acc = __riscv_vfmv_s_f_f32m1(FLT_MIN, 1);
+                acc = __riscv_vfmv_s_f_f32m1(-INFINITY, 1);
                 pxxx = pxx;
                 for (; (vl = __riscv_vsetvl_e32m8(avl)) > 0; avl -= vl) {
                     vx = __riscv_vlse32_v_f32m8(pxxx, stride * sizeof(float32_t), vl);
