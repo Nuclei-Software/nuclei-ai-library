@@ -65,12 +65,19 @@ void Topk_int32_rvv(struct onnx_node_t *n)
     int32_t min;
 
     vl = pdat->k;
+    if (vl == 0) {
+        return;
+    }
+    if (vl > __riscv_vsetvlmax_e32m8()) {
+        Topk_int32(n);
+        return;
+    }
     vx = __riscv_vmv_v_x_i32m8(INT32_MIN, vl);
 
     for (int i = 0; i < vl; i++) {
         mask = __riscv_vmslt_vx_i32m8_b4(vx, px[i], vl);
         idx = __riscv_vcpop_m_b4(mask, vl);
-        vx = __riscv_vslide1down_vx_i32m8(vx, px[i], idx);
+        vx = __riscv_vslide1down_vx_i32m8_tu(vx, vx, px[i], idx);
     }
 
     min = __riscv_vmv_x_s_i32m8_i32(vx);
@@ -79,7 +86,7 @@ void Topk_int32_rvv(struct onnx_node_t *n)
         if (px[i] > min) {
             mask = __riscv_vmslt_vx_i32m8_b4(vx, px[i], vl);
             idx = __riscv_vcpop_m_b4(mask, vl);
-            vx = __riscv_vslide1down_vx_i32m8(vx, px[i], idx);
+            vx = __riscv_vslide1down_vx_i32m8_tu(vx, vx, px[i], idx);
             min = __riscv_vmv_x_s_i32m8_i32(vx);
         }
     }
@@ -128,12 +135,19 @@ void Topk_float16_rvv(struct onnx_node_t *n)
     float16_t min;
 
     vl = pdat->k;
-    vx = __riscv_vfmv_v_f_f16m8(FLT16_MIN, vl);
+    if (vl == 0) {
+        return;
+    }
+    if (vl > __riscv_vsetvlmax_e16m8()) {
+        Topk_float16(n);
+        return;
+    }
+    vx = __riscv_vfmv_v_f_f16m8(-INFINITY, vl);
 
     for (int i = 0; i < vl; i++) {
         mask = __riscv_vmflt_vf_f16m8_b2(vx, px[i], vl);
         idx = __riscv_vcpop_m_b2(mask, vl);
-        vx = __riscv_vfslide1down_vf_f16m8(vx, px[i], idx);
+        vx = __riscv_vfslide1down_vf_f16m8_tu(vx, vx, px[i], idx);
     }
 
     min = __riscv_vfmv_f_s_f16m8_f16(vx);
@@ -142,7 +156,7 @@ void Topk_float16_rvv(struct onnx_node_t *n)
         if (px[i] > min) {
             mask = __riscv_vmflt_vf_f16m8_b2(vx, px[i], vl);
             idx = __riscv_vcpop_m_b2(mask, vl);
-            vx = __riscv_vfslide1down_vf_f16m8(vx, px[i], idx);
+            vx = __riscv_vfslide1down_vf_f16m8_tu(vx, vx, px[i], idx);
             min = __riscv_vfmv_f_s_f16m8_f16(vx);
         }
     }
@@ -213,12 +227,19 @@ void Topk_bfloat16_rvv(struct onnx_node_t *n)
     bfloat16_t min;
 
     vl = pdat->k;
-    vx = __riscv_xl_vfmv_v_f_bf16m8(FLT16_MIN, vl);
+    if (vl == 0) {
+        return;
+    }
+    if (vl > __riscv_vsetvlmax_e16m8()) {
+        Topk_bfloat16(n);
+        return;
+    }
+    vx = __riscv_xl_vfmv_v_f_bf16m8(-INFINITY, vl);
 
     for (int i = 0; i < vl; i++) {
         mask = __riscv_xl_vmflt_vf_bf16m8_b2(vx, px[i], vl);
         idx = __riscv_vcpop_m_b2(mask, vl);
-        vx = __riscv_xl_vfslide1down_vf_bf16m8(vx, px[i], idx);
+        vx = __riscv_xl_vfslide1down_vf_bf16m8_tu(vx, vx, px[i], idx);
     }
 
     min = __riscv_xl_vfmv_f_s_bf16m8_bf16(vx);
@@ -227,7 +248,7 @@ void Topk_bfloat16_rvv(struct onnx_node_t *n)
         if (px[i] > min) {
             mask = __riscv_xl_vmflt_vf_bf16m8_b2(vx, px[i], vl);
             idx = __riscv_vcpop_m_b2(mask, vl);
-            vx = __riscv_xl_vfslide1down_vf_bf16m8(vx, px[i], idx);
+            vx = __riscv_xl_vfslide1down_vf_bf16m8_tu(vx, vx, px[i], idx);
             min = __riscv_xl_vfmv_f_s_bf16m8_bf16(vx);
         }
     }
@@ -296,12 +317,19 @@ void Topk_float32_rvv(struct onnx_node_t *n)
     float32_t min;
 
     vl = pdat->k;
-    vx = __riscv_vfmv_v_f_f32m8(FLT_MIN, vl);
+    if (vl == 0) {
+        return;
+    }
+    if (vl > __riscv_vsetvlmax_e32m8()) {
+        Topk_float32(n);
+        return;
+    }
+    vx = __riscv_vfmv_v_f_f32m8(-INFINITY, vl);
 
     for (int i = 0; i < vl; i++) {
         mask = __riscv_vmflt_vf_f32m8_b4(vx, px[i], vl);
         idx = __riscv_vcpop_m_b4(mask, vl);
-        vx = __riscv_vfslide1down_vf_f32m8(vx, px[i], idx);
+        vx = __riscv_vfslide1down_vf_f32m8_tu(vx, vx, px[i], idx);
     }
 
     min = __riscv_vfmv_f_s_f32m8_f32(vx);
@@ -310,7 +338,7 @@ void Topk_float32_rvv(struct onnx_node_t *n)
         if (px[i] > min) {
             mask = __riscv_vmflt_vf_f32m8_b4(vx, px[i], vl);
             idx = __riscv_vcpop_m_b4(mask, vl);
-            vx = __riscv_vfslide1down_vf_f32m8(vx, px[i], idx);
+            vx = __riscv_vfslide1down_vf_f32m8_tu(vx, vx, px[i], idx);
             min = __riscv_vfmv_f_s_f32m8_f32(vx);
         }
     }
