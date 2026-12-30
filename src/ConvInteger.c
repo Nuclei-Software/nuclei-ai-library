@@ -1134,8 +1134,13 @@ static int32_t convolve_3x3_s8_wg23_trans_output(const Tile *output_shape, const
                 }
 
                 {
-                    // right shift
+                    // right shift (round half away from zero to match scalar requantize)
                     vuint32m4_t right_shift = __riscv_vreinterpret_v_i32m4_u32m4(__riscv_vneg_v_i32m4(__riscv_vmin_vx_i32m4(shift, 0, vl), vl));
+                    vbool8_t rsh_nz = __riscv_vmsgtu_vx_u32m4_b8(right_shift, 0, vl);
+                    d00 = __riscv_vssub_vx_i32m4_mu(__riscv_vmand_mm_b8(__riscv_vmslt_vx_i32m4_b8(d00, 0, vl), rsh_nz, vl), d00, d00, 1, vl);
+                    d01 = __riscv_vssub_vx_i32m4_mu(__riscv_vmand_mm_b8(__riscv_vmslt_vx_i32m4_b8(d01, 0, vl), rsh_nz, vl), d01, d01, 1, vl);
+                    d10 = __riscv_vssub_vx_i32m4_mu(__riscv_vmand_mm_b8(__riscv_vmslt_vx_i32m4_b8(d10, 0, vl), rsh_nz, vl), d10, d10, 1, vl);
+                    d11 = __riscv_vssub_vx_i32m4_mu(__riscv_vmand_mm_b8(__riscv_vmslt_vx_i32m4_b8(d11, 0, vl), rsh_nz, vl), d11, d11, 1, vl);
                     d00 = __riscv_vssra_vv_i32m4(d00, right_shift, __RISCV_VXRM_RNU, vl);
                     d01 = __riscv_vssra_vv_i32m4(d01, right_shift, __RISCV_VXRM_RNU, vl);
                     d10 = __riscv_vssra_vv_i32m4(d10, right_shift, __RISCV_VXRM_RNU, vl);
