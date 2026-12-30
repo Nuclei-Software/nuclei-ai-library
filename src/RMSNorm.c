@@ -19,13 +19,14 @@ void RMSNormalization_float16(struct onnx_node_t *n)
     int D = x->dims[1];
 
     for (int i = 0; i < N; i++) {
-        float16_t rms;
-        float16_t sum_of_squares = 0;
+        float32_t rms;
+        float32_t sum_of_squares = 0.0f;
         for (int j = 0; j < D; j++) {
-            sum_of_squares += px[i * D + j] * px[i * D + j];
+            float32_t v = (float32_t)px[i * D + j];
+            sum_of_squares += v * v;
         }
-        rms = sqrtf((float32_t)sum_of_squares / D);
-        float16_t inv = 1.0 / (rms + pdat->epsilon);
+        rms = sqrtf(sum_of_squares / D);
+        float16_t inv = (float16_t)(1.0f / (rms + pdat->epsilon));
 
         for (int j = 0; j < D; j++) {
             py[i * D + j] = px[i * D + j] * inv;
@@ -44,23 +45,23 @@ void RMSNormalization_float16_rvv(struct onnx_node_t *n)
     int D = x->dims[1];
 
     for (int i = 0; i < N; i++) {
-        float16_t rms;
-        float16_t sum_of_squares;
+        float32_t rms;
+        float32_t sum_of_squares;
 
         size_t blkCnt = D;
         size_t l;
         vfloat16m8_t vx;
-        vfloat16m1_t vsum;
+        vfloat32m1_t vsum;
         float16_t *pSrc = px + i * D;
-        vsum = __riscv_vfmv_v_f_f16m1(0, 1);
-        for (; (l = __riscv_vsetvl_e16m8(blkCnt)) > 0; blkCnt -= l) {
-            vx = __riscv_vle16_v_f16m8(pSrc, l);
+        vsum = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+        for (; (l = __riscv_vsetvl_e16m4(blkCnt)) > 0; blkCnt -= l) {
+            vfloat16m4_t vx4 = __riscv_vle16_v_f16m4(pSrc, l);
             pSrc += l;
-            vsum = __riscv_vfredusum_vs_f16m8_f16m1(__riscv_vfmul_vv_f16m8(vx, vx, l), vsum, l);
+            vsum = __riscv_vfredusum_vs_f32m8_f32m1(__riscv_vfwmul_vv_f32m8(vx4, vx4, l), vsum, l);
         }
-        sum_of_squares = __riscv_vfmv_f_s_f16m1_f16(vsum);
-        rms = sqrtf((float32_t)sum_of_squares / D);
-        float16_t inv = 1.0 / (rms + pdat->epsilon);
+        sum_of_squares = __riscv_vfmv_f_s_f32m1_f32(vsum);
+        rms = sqrtf(sum_of_squares / D);
+        float16_t inv = (float16_t)(1.0f / (rms + pdat->epsilon));
         blkCnt = D;
         pSrc = px + i * D;
         float16_t *pDes = py + i * D;
